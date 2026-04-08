@@ -1,0 +1,16 @@
+[unstable]
+# 允许使用自定义的 JSON 目标配置
+json-target-spec = true
+# 自动为裸机重新编译 core 和 compiler_builtins 库
+build-std = ["core", "compiler_builtins"]
+# 启用编译器内置的内存函数 (如 memcpy, memset)
+build-std-features = ["compiler-builtins-mem"]
+
+[build]
+# 设置默认的编译目标为我们的自定义 JSON 文件
+target = "x86_64-ospt.json"
+
+[target.'cfg(target_os = "none")']
+# 配置 `cargo run` 时的默认行为，使用 bootimage 启动 QEMU 运行内核
+runner = "bootimage runner"
+
