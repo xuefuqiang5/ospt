@@ -3,6 +3,7 @@
 
 mod vga_buffer;
 use core::panic::PanicInfo;
+use vga_buffer::{ ScreenChar, Writer, Buffer, ColorCode, Color };
 
 // 静态字符串
 static HELLO: &[u8] = b"Hello World!";
@@ -11,16 +12,14 @@ static HELLO: &[u8] = b"Hello World!";
 #[unsafe(no_mangle)] 
 pub extern "C" fn _start() -> ! {
     // 将地址 0xb8000 转换为可变裸指针（VGA 文本缓冲区的起始地址）
-    let vga_buffer = 0xb8000 as *mut u8;
-
-    for (i, &byte) in HELLO.iter().enumerate() {
-        unsafe {
-            // 写入 ASCII 字符
-            *vga_buffer.offset(i as isize * 2) = byte;
-            // 写入颜色代码 (0xb 是亮青色 / light cyan)
-            *vga_buffer.offset(i as isize * 2 + 1) = 0xb;
-        }
-    }
+    let vga_buffer = unsafe { &mut *(0xb8000 as *mut Buffer) }; 
+    let mut writer = Writer {
+        cursor_position: 0, 
+        color_code: ColorCode::new(Color::Black, Color::White),
+        buffer: vga_buffer,
+    }; 
+    let hello_str = str::from_utf8(HELLO).unwrap();
+    writer.write_string(hello_str);
 
     loop {} // 让程序无限循环
 }
